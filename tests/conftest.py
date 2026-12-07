@@ -6,6 +6,10 @@ import pytest
 
 from xtr_console import SHELL_VERBOSITY
 
+# The kernel's own plugin keeps the factory code of every kernel a test builds out of this
+# package's directory.
+pytest_plugins = ["xtr_dependency_injection.testing.pytest_plugin"]
+
 
 def pytest_configure(config: pytest.Config) -> None:
     # tmp_path directories stay in the package's own .tmp/, never in the system temp
