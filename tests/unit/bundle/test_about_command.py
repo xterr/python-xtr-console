@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import locale
+import platform
 import sys
 from io import StringIO
 from pathlib import Path
@@ -96,7 +97,7 @@ async def test_it_reports_the_project_at_a_glance(tmp_path: Path) -> None:
     assert "Build directory ./var/cache/test (17 B)" in rows
     assert "Share directory ./var/share (0 B)" in rows
     assert "Log directory ./var/log (n/a)" in rows
-    assert any(row.startswith("Version 3.14") for row in rows)
+    assert f"Version {platform.python_version()}" in rows
     assert "Architecture 64 bits" in rows
     assert any(row.startswith("Locale ") for row in rows)
     assert "Timezone EET (2026-11-24T14:15:40+02:00)" in rows
