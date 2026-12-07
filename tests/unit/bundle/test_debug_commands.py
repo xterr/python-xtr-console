@@ -7,6 +7,7 @@ from typing import TYPE_CHECKING, cast, final
 
 import pytest
 from xtr_dependency_injection.bundle import AdvertisedBundles
+from xtr_dependency_injection.diagnostics import BootPhase, BootReport
 from xtr_dependency_injection.diagnostics.report import (
     ConfigReport,
     KernelReport,
@@ -30,6 +31,7 @@ def test_the_debug_commands_are_not_in_the_process_wide_registry() -> None:
 
 def test_the_debug_commands_are_still_declared_on_their_classes() -> None:
     commands = (
+        debug_commands.DebugBootCommand,
         debug_commands.DebugBundlesCommand,
         debug_commands.DebugConfigCommand,
         debug_commands.DebugContainerCommand,
@@ -37,7 +39,7 @@ def test_the_debug_commands_are_still_declared_on_their_classes() -> None:
 
     names = [entry.name for command in commands for entry in commands_declared_on(command)]
 
-    assert names == ["debug:bundles", "debug:config", "debug:container"]
+    assert names == ["debug:boot", "debug:bundles", "debug:config", "debug:container"]
 
 
 @final
@@ -96,3 +98,23 @@ async def test_debug_bundles_adds_no_set_aside_section_when_nothing_was(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     assert "Set aside" not in await _debug_bundles(monkeypatch, KernelReport())
+
+
+@pytest.mark.anyio
+async def test_debug_boot_prints_every_phase_of_the_build_unwrapped() -> None:
+    boot = BootReport(
+        modules_at_start=7,
+        phases=(
+            BootPhase("bundle list", 0.5, 30, (("acme_[mail]", 20),)),
+            BootPhase("container", 0.25, 31),
+        ),
+    )
+    output = StringIO()
+    # Narrower than the table: a wrapped row would no longer line up under its header.
+    io = ConsoleStyle(output, StringIO(), width=40, decorated=False)
+    kernel = cast("KernelInterface", cast("object", _Kernel(KernelReport(boot=boot))))
+
+    code = await debug_commands.DebugBootCommand()(io, kernel)
+
+    assert code == ExitCode.SUCCESS
+    assert output.getvalue() == f"{boot.render()}\n"

@@ -1,4 +1,4 @@
-"""``debug:bundles``, ``debug:config`` and ``debug:container`` — the kernel's report."""
+"""The ``debug:*`` commands — boot, bundles, config, container — print the kernel's report."""
 
 from __future__ import annotations
 
@@ -14,11 +14,35 @@ from xtr_dependency_injection.bundle import advertised_bundles
 
 from xtr_console import CommandsLocator, ConsoleStyle, ExitCode, as_command, escape
 
-__all__ = ["DebugBundlesCommand", "DebugConfigCommand", "DebugContainerCommand"]
+__all__ = [
+    "DebugBootCommand",
+    "DebugBundlesCommand",
+    "DebugConfigCommand",
+    "DebugContainerCommand",
+]
 
 # The bundle finds these commands on the classes themselves; this registry only
 # keeps the declaration out of the process-wide one a container-less app reads.
 _DEBUG_REGISTRY = CommandsLocator()
+
+
+@as_command("debug:boot", registry=_DEBUG_REGISTRY)
+@final
+class DebugBootCommand:
+    """Show what building the kernel cost: each phase's duration and the modules it loaded."""
+
+    async def __call__(self, io: ConsoleStyle, kernel: Injected[KernelInterface]) -> int:
+        """Print the kernel report's ``boot`` section.
+
+        It describes the build of this very process; a web or worker process
+        built for the same environment loads the same bundles and modules,
+        so its start costs the same, give or take its own entry point.
+
+        The table is printed unwrapped: a row folded at the terminal's width
+        would no longer line up under its header.
+        """
+        io.console.print(kernel.report.render("boot"), markup=False, soft_wrap=True)
+        return ExitCode.SUCCESS
 
 
 @as_command("debug:bundles", registry=_DEBUG_REGISTRY)

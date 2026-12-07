@@ -697,10 +697,11 @@ The bundle ships `about`, the project at a glance — it reads and prints, creat
 | --- | --- |
 | `about` | The framework version, the kernel's type, environment and debug, the `kernel.cache_dir`, `kernel.build_dir`, `kernel.share_dir` and `kernel.log_dir` directories with their sizes (`n/a` when one is missing), and the Python runtime |
 
-The bundle also ships three debug commands the kernel's report drives:
+The bundle also ships four debug commands the kernel's report drives:
 
 | Command | What it prints |
 | --- | --- |
+| `debug:boot` | What building the kernel cost: every phase with its duration, the modules loaded once it ended and the packages that loaded the most during it, then the modules loaded before the build and the peak memory |
 | `debug:bundles` | Every bundle the kernel considered — source, state, class, required peers — then every installed bundle the application left out, and every application module the scan set aside for a package not installed |
 | `debug:config [bundle]` | Every bundle's resolved config, or one when named |
 | `debug:container [--tag TAG]` | Every compiled definition, or the ones tagged `TAG` |
